@@ -1,0 +1,70 @@
+.section {
+  position: relative;
+  padding-block: clamp(4.5rem, 9vw, 8rem);
+}
+
+/* Hairline between sections, faded at both ends so it reads as a seam rather
+   than a hard divider. Decorative, hence aria-free and pointer-transparent. */
+.section + .section::before {
+  content: '';
+  position: absolute;
+  inset-inline: max(var(--gutter), env(safe-area-inset-left));
+  top: 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--line-strong) 22%, var(--line-strong) 78%, transparent);
+  pointer-events: none;
+}
+
+.section__head {
+  max-width: 62ch;
+  margin-bottom: clamp(2.25rem, 4.5vw, 3.5rem);
+}
+
+.section__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: var(--sp-4);
+  font-size: var(--step--2);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.section__eyebrow-num {
+  color: var(--accent-soft);
+}
+
+.section__eyebrow-rule {
+  width: clamp(1.5rem, 5vw, 3rem);
+  height: 1px;
+  background: linear-gradient(to right, var(--accent), transparent);
+}
+
+.section__title {
+  font-size: var(--step-3);
+  /* Optical alignment: the display face carries noticeable left side-bearing at
+     this size, so nudge it back onto the grid the eyebrow establishes. */
+  margin-left: -0.03em;
+}
+
+/* The lead is a ScrollReveal container now, so the type lands on its inner
+   paragraph. Two-class specificity, which beats the vendor `.scroll-reveal-text`
+   rule in the override sheet regardless of load order. */
+.section__lead {
+  margin-top: var(--sp-4);
+}
+
+.section__lead .scroll-reveal-text {
+  /* Deliberately not the display treatment About's statement gets. A lead is
+     supporting copy; sized like a second headline it would flatten the hierarchy
+     the <h2> above it establishes. */
+  font-family: var(--font-body);
+  font-size: var(--step-1);
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: normal;
+  color: var(--ink-1);
+  max-width: 56ch;
+}

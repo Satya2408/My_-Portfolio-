@@ -1,0 +1,110 @@
+/* ============================================================================
+   Design tokens — "night drive"
+   The palette is pulled from the two fixed inputs: a portrait shot on pure
+   black, and the Hyperspeed WebGL backdrop (a highway at night). Accent is the
+   scarlet of the lanyard in the photo, which doubles as tail-light red.
+   ========================================================================== */
+
+:root {
+  /* --- Surfaces. Cool, slightly blue-shifted blacks so the warm off-white
+         ink and scarlet accent both read as intentional against them. ------ */
+  --bg-0: #050507;
+  --bg-1: #0a0a0f;
+  --bg-2: #101017;
+  --bg-3: #16161f;
+
+  /* Borders and shadows are tinted toward the background hue rather than
+     neutral grey, so edges never look pasted on. */
+  --line: color-mix(in oklab, #8f8dff 8%, transparent);
+  --line-strong: color-mix(in oklab, #8f8dff 16%, transparent);
+
+  /* --- Ink. Warm off-white over cool black gives the page its temperature
+         contrast. Tertiary is kept light enough for APCA small-text use. --- */
+  --ink-0: #f6f4f1;
+  --ink-1: #b8b6c2;
+  --ink-2: #94919f;
+
+  /* --- Accent -------------------------------------------------------------- */
+  --accent: #ff2f45;
+  --accent-soft: #ff8a94; /* accent text at small sizes — far better contrast */
+  --accent-deep: #b30f22;
+  --accent-ink: #ffffff;
+
+  /* Focus is deliberately not the accent: it must read as system UI, and pure
+     white is the highest-contrast ring available on these surfaces. */
+  --focus: #ffffff;
+  --focus-halo: color-mix(in oklab, var(--accent) 55%, transparent);
+
+  /* --- Type ---------------------------------------------------------------- */
+  --font-display: 'Bricolage Grotesque', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --step--2: clamp(0.72rem, 0.71rem + 0.05vw, 0.75rem);
+  --step--1: clamp(0.8rem, 0.78rem + 0.12vw, 0.875rem);
+  --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+  --step-1: clamp(1.15rem, 1.08rem + 0.35vw, 1.35rem);
+  --step-2: clamp(1.45rem, 1.28rem + 0.85vw, 2rem);
+  --step-3: clamp(1.85rem, 1.5rem + 1.75vw, 2.85rem);
+  --step-4: clamp(2.3rem, 1.7rem + 3vw, 4rem);
+  --step-5: clamp(2.9rem, 1.4rem + 7.5vw, 7.5rem);
+
+  /* --- Space (4px base) ---------------------------------------------------- */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 2.5rem;
+  --sp-8: 3rem;
+  --sp-9: 4rem;
+  --sp-10: 5rem;
+  --sp-11: 7rem;
+
+  /* --- Radii. Concentric: a child's radius never exceeds its parent's. ----- */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --r-pill: 999px;
+
+  /* --- Elevation: ambient + direct, both tinted to the page black. --------- */
+  --shadow-1: 0 1px 2px rgb(3 3 8 / 0.55), 0 2px 8px rgb(3 3 8 / 0.4);
+  --shadow-2:
+    0 1px 2px rgb(3 3 8 / 0.5), 0 6px 18px rgb(3 3 8 / 0.45), 0 20px 50px rgb(3 3 8 / 0.35);
+  --shadow-glow: 0 0 0 1px var(--line-strong), 0 18px 60px color-mix(in oklab, var(--accent) 12%, transparent);
+
+  /* --- Layout -------------------------------------------------------------- */
+  --container: 1140px;
+  --container-narrow: 780px;
+  --gutter: clamp(1.15rem, 4.5vw, 3.5rem);
+  --header-h: 74px;
+
+  /* --- Motion. Durations are referenced everywhere so the reduced-motion
+         block can zero them in one place. ---------------------------------- */
+  --dur-fast: 140ms;
+  --dur-mid: 260ms;
+  --dur-slow: 520ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* color-mix fallbacks for engines without oklab support. */
+@supports not (color: color-mix(in oklab, white 10%, transparent)) {
+  :root {
+    --line: rgb(255 255 255 / 0.08);
+    --line-strong: rgb(255 255 255 / 0.16);
+    --focus-halo: rgb(255 47 69 / 0.55);
+    --shadow-glow: 0 0 0 1px rgb(255 255 255 / 0.16), 0 18px 60px rgb(255 47 69 / 0.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 1ms;
+    --dur-mid: 1ms;
+    --dur-slow: 1ms;
+  }
+}

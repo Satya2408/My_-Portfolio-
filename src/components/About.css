@@ -1,0 +1,125 @@
+/* The scroll-reveal statement sits full width above the two-column grid. */
+.about__statement {
+  margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.about {
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+@media (min-width: 860px) {
+  .about {
+    /* Copy gets the wider track; the stats read as a compact sidebar. */
+    grid-template-columns: 1.4fr 1fr;
+    align-items: start;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Facts
+   A <dl> because each row is a label and its value. The wrapping <div> per pair
+   is permitted markup and keeps the pairing explicit for assistive tech.
+   -------------------------------------------------------------------------- */
+.about__facts {
+  display: grid;
+  gap: var(--sp-5);
+}
+
+.about__fact {
+  display: grid;
+  gap: 0.15rem 1.25rem;
+}
+
+@media (min-width: 520px) {
+  .about__fact {
+    grid-template-columns: 7.5rem 1fr;
+    align-items: baseline;
+  }
+}
+
+.about__fact dt {
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.about__fact dd {
+  /* dd carries a UA margin-inline-start of 40px. */
+  margin: 0;
+  color: var(--ink-0);
+}
+
+.about__fact-sub {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: var(--step--1);
+  color: var(--ink-2);
+}
+
+.about__link {
+  display: inline-block;
+  color: var(--ink-0);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--accent) 65%, transparent);
+  text-decoration-thickness: 1px;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.about__link:hover,
+.about__link:focus-visible {
+  color: var(--accent-soft);
+}
+
+/* ---------------------------------------------------------------------------
+   Stats
+   -------------------------------------------------------------------------- */
+.about__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* The 1px gap plus a background stands in for four separate borders, so the
+     rules never double up where cells meet. */
+  background-color: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+
+.stat {
+  padding: clamp(1.1rem, 3vw, 1.6rem) clamp(1rem, 2.5vw, 1.4rem);
+  background-color: var(--bg-1);
+}
+
+.stat__value {
+  display: flex;
+  align-items: baseline;
+  gap: 0.15em;
+  font-family: var(--font-display);
+  font-size: var(--step-4);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink-0);
+}
+
+.stat__unit {
+  font-size: var(--step-0);
+  font-weight: 600;
+  color: var(--accent-soft);
+}
+
+.stat__label {
+  margin-top: 0.55rem;
+  /* Honours the authored break in the data, still wraps naturally. */
+  white-space: pre-line;
+  font-size: var(--step--1);
+  line-height: 1.35;
+  color: var(--ink-2);
+  text-wrap: initial;
+}

@@ -1,0 +1,210 @@
+.hero {
+  position: relative;
+  /* dvh so mobile browser chrome collapsing does not leave a gap. */
+  min-height: 100dvh;
+  display: grid;
+  align-items: center;
+  padding-block: calc(var(--header-h) + clamp(2rem, 6vh, 4rem)) clamp(5rem, 12vh, 8rem);
+}
+
+.hero__inner {
+  position: relative;
+}
+
+.hero__content {
+  max-width: 40rem;
+}
+
+/* ---------------------------------------------------------------------------
+   Copy
+   -------------------------------------------------------------------------- */
+.hero__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-bottom: clamp(1rem, 2.5vh, 1.6rem);
+  font-size: var(--step--2);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-1);
+}
+
+.hero__pin {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--r-pill);
+  background-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 20%, transparent);
+  flex: 0 0 auto;
+}
+
+.hero__eyebrow-sep {
+  color: var(--ink-2);
+}
+
+.hero__available {
+  color: var(--accent-soft);
+}
+
+.hero__title {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--step-5);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  /* Optical alignment — the display face's side-bearing at this size would
+     otherwise leave the name visibly inset from the eyebrow above it. */
+  margin-left: -0.045em;
+}
+
+.hero__title-line {
+  display: block;
+}
+
+/* Both stops are light against the near-black page, so the gradient never
+   drops the name below a readable contrast. */
+.hero__title-line--accent {
+  background-image: linear-gradient(96deg, var(--ink-0) 8%, var(--accent-soft) 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@supports not ((background-clip: text) or (-webkit-background-clip: text)) {
+  .hero__title-line--accent {
+    color: var(--ink-0);
+  }
+}
+
+.hero__role {
+  margin-top: clamp(1rem, 2.5vh, 1.5rem);
+  font-size: var(--step--1);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-1);
+}
+
+.hero__tagline {
+  margin-top: var(--sp-5);
+  max-width: 34rem;
+  font-size: var(--step-1);
+  line-height: 1.55;
+  color: var(--ink-1);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+  margin-top: clamp(1.75rem, 4vh, 2.75rem);
+}
+
+.hero__resume {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  /* Visually a text link, but still a 44px tall hit target. */
+  min-height: 44px;
+  padding-inline: 0.25rem;
+  font-size: var(--step--1);
+  font-weight: 550;
+  color: var(--ink-1);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.hero__resume:hover,
+.hero__resume:focus-visible {
+  color: var(--ink-0);
+  border-bottom-color: var(--accent);
+}
+
+.hero__resume svg {
+  flex: 0 0 auto;
+  color: var(--accent-soft);
+}
+
+/* ---------------------------------------------------------------------------
+   Scroll cue
+   -------------------------------------------------------------------------- */
+.hero__scroll-cue {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: calc(clamp(1.25rem, 3vh, 2rem) + env(safe-area-inset-bottom));
+  translate: -50% 0;
+  width: 1px;
+  height: clamp(28px, 5vh, 44px);
+  overflow: hidden;
+  background-color: var(--line-strong);
+}
+
+.hero__scroll-cue-line {
+  display: block;
+  width: 100%;
+  height: 45%;
+  background-image: linear-gradient(to bottom, transparent, var(--accent));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero__scroll-cue-line {
+    animation: hero-cue 2.4s var(--ease-in-out) infinite;
+  }
+}
+
+@keyframes hero-cue {
+  0% {
+    transform: translate3d(0, -110%, 0);
+  }
+  60%,
+  100% {
+    transform: translate3d(0, 240%, 0);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .hero {
+    padding-block: calc(var(--header-h) + 2.5rem) clamp(6rem, 16vh, 9rem);
+    align-items: end;
+  }
+
+  .hero__content {
+    max-width: 32rem;
+  }
+
+  .hero__tagline {
+    max-width: 28rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .hero__actions {
+    /* Full-width targets read better than a ragged wrap on narrow screens. */
+    gap: var(--sp-3);
+  }
+
+  .hero__actions .btn {
+    flex: 1 1 12rem;
+  }
+
+  .hero__scroll-cue {
+    display: none;
+  }
+}
+
+@supports not (color: color-mix(in oklab, white 10%, transparent)) {
+  .hero__pin {
+    box-shadow: 0 0 0 3px rgb(255 47 69 / 0.2);
+  }
+}

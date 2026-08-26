@@ -1,0 +1,64 @@
+.backdrop {
+  /* Fixed, not absolute: the scene runs behind the whole document rather than
+     ending with the hero, and stays put as the page scrolls past it. */
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  /* Purely decorative and never a hit target. */
+  pointer-events: none;
+  /* Paints above the body background and below every content layer, which sit
+     at z-index 1 (see base.css). */
+  z-index: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   Static layer — the first frame, the paused state and the no-WebGL state.
+   A suggestion of the same scene: road plane below, scarlet horizon glow.
+   -------------------------------------------------------------------------- */
+.backdrop__static {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(120% 62% at 50% 64%, color-mix(in oklab, var(--accent) 15%, transparent), transparent 62%),
+    linear-gradient(to top, #0c0c13 0%, #08080c 38%, var(--bg-0) 100%);
+}
+
+/* Broad dark gradients band badly on 8-bit panels; a faint noise layer
+   dithers the transitions away. */
+.backdrop__static::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.04;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+/* ---------------------------------------------------------------------------
+   Vignette — sits above the canvas. Pulls the bright streaks away from the
+   edges so text always has a calm field behind it. No longer fades to opaque
+   at the bottom: there is page below the fold now, and the content scrim in
+   base.css handles readability from there down.
+   -------------------------------------------------------------------------- */
+.backdrop__vignette {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    118% 88% at 50% 42%,
+    transparent 34%,
+    color-mix(in oklab, var(--bg-0) 82%, transparent) 100%
+  );
+}
+
+@supports not (color: color-mix(in oklab, white 10%, transparent)) {
+  .backdrop__static {
+    background-image:
+      radial-gradient(120% 62% at 50% 64%, rgb(255 47 69 / 0.15), transparent 62%),
+      linear-gradient(to top, #0c0c13 0%, #08080c 38%, #050507 100%);
+  }
+
+  .backdrop__vignette {
+    background-image: radial-gradient(118% 88% at 50% 42%, transparent 34%, rgb(5 5 7 / 0.82) 100%);
+  }
+}

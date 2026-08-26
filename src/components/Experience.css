@@ -1,0 +1,129 @@
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-width: 54rem;
+}
+
+.tl {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.1rem 1fr;
+  gap: clamp(1rem, 3vw, 1.75rem);
+  padding-bottom: clamp(2.25rem, 5vw, 3.25rem);
+}
+
+.tl:last-child {
+  padding-bottom: 0;
+}
+
+/* The rail. Drawn per item and suppressed on the last one so the line stops at
+   the final marker instead of trailing into empty space. */
+.tl::before {
+  content: '';
+  position: absolute;
+  top: 1.5rem;
+  bottom: 0;
+  left: calc(0.55rem - 0.5px);
+  width: 1px;
+  background-image: linear-gradient(to bottom, var(--line-strong), transparent);
+}
+
+.tl:last-child::before {
+  display: none;
+}
+
+.tl__marker {
+  position: relative;
+  z-index: 1;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.36rem;
+  border-radius: var(--r-pill);
+  background-color: var(--bg-0);
+  border: 1px solid var(--line-strong);
+}
+
+.tl__marker::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: var(--r-pill);
+  background-color: var(--accent);
+  box-shadow: 0 0 12px color-mix(in oklab, var(--accent) 55%, transparent);
+}
+
+/* The current role — first in the list — gets the brighter node. */
+.tl:not(:first-child) .tl__marker::after {
+  background-color: var(--ink-2);
+  box-shadow: none;
+}
+
+.tl__body {
+  min-width: 0;
+}
+
+.tl__period {
+  font-size: var(--step--2);
+  letter-spacing: 0.08em;
+  color: var(--accent-soft);
+  margin-bottom: 0.5rem;
+}
+
+.tl__role {
+  font-size: var(--step-2);
+  color: var(--ink-0);
+}
+
+.tl__org {
+  margin-top: 0.3rem;
+  font-size: var(--step-0);
+  font-weight: 550;
+  color: var(--ink-2);
+}
+
+.tl__points {
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.55rem;
+  max-width: 50ch;
+}
+
+.tl__points li {
+  position: relative;
+  padding-left: 1.35rem;
+  color: var(--ink-1);
+}
+
+/* A short accent rule instead of a bullet glyph — sits on the text baseline at
+   every font size because it is positioned in em units. */
+.tl__points li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.72em;
+  width: 0.7rem;
+  height: 1px;
+  background-color: color-mix(in oklab, var(--accent) 70%, transparent);
+}
+
+.tl__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@supports not (color: color-mix(in oklab, white 10%, transparent)) {
+  .tl__marker::after {
+    box-shadow: 0 0 12px rgb(255 47 69 / 0.55);
+  }
+
+  .tl__points li::before {
+    background-color: rgb(255 47 69 / 0.7);
+  }
+}

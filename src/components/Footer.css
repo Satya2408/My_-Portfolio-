@@ -1,0 +1,97 @@
+.footer {
+  border-top: 1px solid var(--line);
+  /* Translucent for the same reason the sections are — the animated backdrop
+     runs behind here too. See the scrim note in base.css. */
+  background-color: color-mix(in oklab, var(--bg-0) 92%, transparent);
+  padding-block: clamp(2.5rem, 5vw, 3.5rem);
+  /* Clears the home indicator on iOS in standalone mode, plus room for the
+     fixed background-motion toggle that sits in the viewport's bottom-left
+     corner — otherwise it would land on top of the wordmark at page end. */
+  padding-bottom: calc(clamp(2.5rem, 5vw, 3.5rem) + env(safe-area-inset-bottom) + 3.25rem);
+}
+
+.footer__inner {
+  display: grid;
+  gap: clamp(1.5rem, 3vw, 2rem);
+  align-items: start;
+}
+
+@media (min-width: 780px) {
+  .footer__inner {
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 3rem);
+  }
+}
+
+.footer__name {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-0);
+}
+
+.footer__role {
+  margin-top: 0.25rem;
+  font-size: var(--step--2);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.footer__meta {
+  font-size: var(--step--1);
+  color: var(--ink-2);
+}
+
+@media (min-width: 780px) {
+  .footer__meta {
+    text-align: right;
+  }
+}
+
+.footer__credit {
+  margin-top: 0.2rem;
+  color: var(--ink-2);
+  opacity: 0.75;
+}
+
+.footer__top {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  font-size: var(--step--1);
+  font-weight: 550;
+  color: var(--ink-1);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.footer__top:hover,
+.footer__top:focus-visible {
+  color: var(--ink-0);
+  border-color: color-mix(in oklab, var(--ink-0) 40%, transparent);
+  background-color: color-mix(in oklab, var(--ink-0) 6%, transparent);
+}
+
+.footer__top svg {
+  color: var(--accent-soft);
+}
+
+@supports not (color: color-mix(in oklab, white 10%, transparent)) {
+  .footer__top:hover,
+  .footer__top:focus-visible {
+    border-color: rgb(255 255 255 / 0.4);
+    background-color: rgb(255 255 255 / 0.06);
+  }
+}

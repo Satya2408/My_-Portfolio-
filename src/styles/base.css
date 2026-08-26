@@ -1,0 +1,346 @@
+/* ============================================================================
+   Base layer — reset, document defaults, shared primitives.
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  /* Anchor navigation should glide, but never for people who asked it not to. */
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  background-color: var(--bg-0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  min-height: 100dvh;
+  background-color: var(--bg-0);
+  color: var(--ink-0);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.65;
+  font-synthesis-weight: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Kills the 300ms double-tap delay without disabling pinch zoom. */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: color-mix(in oklab, var(--accent) 22%, transparent);
+  /* `clip` instead of `hidden`: contains stray horizontal overflow from the
+     decorative layers without creating a scroll container that would break
+     `position: sticky` on descendants. */
+  overflow-x: clip;
+}
+
+img,
+picture,
+svg,
+canvas,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+/* iOS zooms the viewport when a focused field is under 16px. */
+input,
+textarea,
+select {
+  font-size: max(16px, 1rem);
+}
+
+p,
+li,
+h1,
+h2,
+h3,
+h4 {
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Every heading and section is a potential anchor destination; keep the fixed
+   header from covering the thing that was just linked to. */
+:where(h1, h2, h3, h4, section, [id]) {
+  scroll-margin-top: calc(var(--header-h) + var(--sp-6));
+}
+
+a {
+  color: inherit;
+  text-decoration-color: color-mix(in oklab, currentcolor 40%, transparent);
+  text-underline-offset: 0.22em;
+}
+
+/* ---------------------------------------------------------------------------
+   Focus. One ring definition, applied to everything focusable. The halo layer
+   guarantees the ring stays visible even where it overlaps a light element.
+   -------------------------------------------------------------------------- */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: var(--r-xs);
+  box-shadow: 0 0 0 6px var(--focus-halo);
+}
+
+/* Only suppress the default ring where a visible replacement is guaranteed. */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* The one deliberate exception. <main> carries tabindex="-1" purely so the skip
+   link can move focus into it; a ring drawn around the entire page area would
+   communicate nothing about where focus actually is, and the viewport jump plus
+   the screen reader's landmark announcement already confirm the skip landed. */
+#main:focus,
+#main:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+::selection {
+  background-color: color-mix(in oklab, var(--accent) 55%, transparent);
+  color: #fff;
+}
+
+/* ---------------------------------------------------------------------------
+   Skip link — first focusable element on the page.
+   -------------------------------------------------------------------------- */
+.skip-link {
+  position: fixed;
+  top: var(--sp-3);
+  left: var(--sp-3);
+  z-index: 200;
+  padding: var(--sp-3) var(--sp-4);
+  background-color: var(--ink-0);
+  color: var(--bg-0);
+  font-weight: 600;
+  font-size: var(--step--1);
+  border-radius: var(--r-sm);
+  text-decoration: none;
+  box-shadow: var(--shadow-2);
+  /* Visually removed but kept in the a11y tree and tab order until focused. */
+  transform: translateY(calc(-100% - var(--sp-5)));
+  transition: transform var(--dur-mid) var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* ---------------------------------------------------------------------------
+   Page layering
+   The animated backdrop is a fixed layer at z-index 0 covering the whole
+   viewport. Everything readable sits above it.
+   -------------------------------------------------------------------------- */
+#main,
+.footer {
+  position: relative;
+  z-index: 1;
+}
+
+/*
+  Readability scrim.
+
+  The backdrop runs the full length of the document, and bright moving streaks
+  directly behind body copy are not a background, they are noise — text contrast
+  would swing every frame. So every section below the hero carries a near-opaque
+  wash of the page colour: the motion stays visible through it as ambient light
+  and in the gaps between sections, while the ink it sits on holds still.
+
+  The hero is deliberately excluded — that is where the scene is the point.
+*/
+.section {
+  position: relative;
+  background-color: color-mix(in oklab, var(--bg-0) 88%, transparent);
+}
+
+@supports not (color: color-mix(in oklab, white 10%, transparent)) {
+  .section {
+    background-color: rgb(5 5 7 / 0.88);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Shared primitives
+   -------------------------------------------------------------------------- */
+
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  /* Respect notches and rounded display corners in landscape. */
+  padding-inline: max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right));
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Flex and grid children need an explicit min-size floor before they will
+   allow their text to truncate instead of forcing the track wider. */
+.min-w-0 {
+  min-width: 0;
+}
+
+.truncate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clamp-2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.clamp-3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------------------------
+   Buttons and button-shaped links
+   Primary is warm white on near-black rather than scarlet: white text on the
+   accent only reaches ~3.3:1, which is not enough for a label at this size.
+   The accent stays where it can carry itself — glows, rules, eyebrows.
+   -------------------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.8rem 1.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  font-size: var(--step-0);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.btn--primary {
+  background-color: var(--ink-0);
+  color: #08080c;
+  box-shadow: var(--shadow-1);
+}
+
+.btn--primary:hover,
+.btn--primary:focus-visible {
+  background-color: #ffffff;
+  box-shadow: var(--shadow-1), 0 10px 34px color-mix(in oklab, var(--accent) 22%, transparent);
+}
+
+.btn--ghost {
+  background-color: color-mix(in oklab, var(--ink-0) 5%, transparent);
+  border-color: var(--line-strong);
+  color: var(--ink-0);
+}
+
+.btn--ghost:hover,
+.btn--ghost:focus-visible {
+  background-color: color-mix(in oklab, var(--ink-0) 12%, transparent);
+  border-color: color-mix(in oklab, var(--ink-0) 42%, transparent);
+}
+
+/* Transform-only press feedback — stays on the compositor. */
+.btn:active {
+  transform: translateY(1px);
+}
+
+@supports not (color: color-mix(in oklab, white 10%, transparent)) {
+  .btn--ghost {
+    background-color: rgb(255 255 255 / 0.05);
+  }
+
+  .btn--ghost:hover,
+  .btn--ghost:focus-visible {
+    background-color: rgb(255 255 255 / 0.12);
+    border-color: rgb(255 255 255 / 0.42);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Global motion opt-out. Individual components also branch on the
+   prefers-reduced-motion media query in JS (WebGL, GSAP) — this is the
+   backstop for anything purely declarative.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

@@ -1,0 +1,340 @@
+/* ============================================================================
+   React Bits overrides
+   The vendored components ship generic defaults. This file re-skins them to the
+   token palette and fixes the concrete problems in their stock CSS:
+     · GooeyNav's goo filter paints an opaque black plate that its blend mode
+       cannot erase unless the page behind it is black
+     · StaggeredMenu items overflow small viewports at their fixed 3.5rem size
+     · StaggeredMenu's fixed wrapper uses 100vw/100vh (scrollbar overflow, and
+       no dvh handling for mobile browser chrome)
+     · the panel scrolls its parent once it hits its own scroll boundary
+     · BorderGlow's inner element clips descendant focus rings
+     · GhostCursor's wrapper is absolute, and its blend never reaches the page
+   Each one is marked `FIX:` at the rule that corrects it. Selectors are kept at
+   the same specificity as the originals wherever possible, so the cascade order
+   in main.jsx is what resolves them.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------------------
+   GooeyNav — desktop pill navigation
+   The pill stays white: the stock active state paints it with a white
+   `li.active::after`, and that is the part of the component that carries the
+   navigation. The accent enters via the bubble particles, which read as
+   tail-lights coming off the pill. See the FIX below for what happened to the
+   goo sandwich the particles used to be merged with.
+   -------------------------------------------------------------------------- */
+.gooey-nav-container {
+  --color-1: #ffffff;
+  --color-2: var(--accent);
+  --color-3: var(--accent-soft);
+  --color-4: #ffe9ec;
+
+  font-family: var(--font-body);
+  font-size: var(--step--1);
+  font-weight: 550;
+  letter-spacing: 0.01em;
+}
+
+.gooey-nav-container nav ul {
+  gap: 0.25rem;
+  padding: 0;
+  text-shadow: none;
+}
+
+.gooey-nav-container nav ul li {
+  color: var(--ink-1);
+  transition:
+    color var(--dur-mid) var(--ease-out),
+    background-color var(--dur-mid) var(--ease-out);
+}
+
+.gooey-nav-container nav ul li:hover {
+  color: var(--ink-0);
+}
+
+.gooey-nav-container nav ul li a {
+  /* ≥24px hit target even though the label is ~17px tall. */
+  padding: 0.62em 0.95em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.gooey-nav-container nav ul li.active {
+  color: #08080c;
+}
+
+/* The stock pill is a 10px-radius rectangle inside an `li` that is itself
+   `border-radius: 100vw`. Now that it is the only pill on screen, it takes the
+   fully rounded shape the rest of the site uses. */
+.gooey-nav-container nav ul li.active::after {
+  border-radius: var(--r-pill);
+}
+
+/* The stock rule paints a thin 1.5px ring; defer to the global focus ring,
+   which is thicker and carries the halo. */
+.gooey-nav-container nav ul li:focus-within:has(:focus-visible) {
+  box-shadow: none;
+}
+
+/* FIX: the goo is a black-plate trick, and the plate leaks on this page.
+   `.effect.filter::before` paints an opaque black rectangle 75px larger than the
+   pill in every direction, and `mix-blend-mode: lighten` on its parent is meant
+   to erase it. That only works when the blend has an opaque backdrop to lighten
+   against. Here the nearest stacking-context ancestor is the fixed header, and
+   over the hero that header is transparent — blending against a transparent
+   backdrop returns the source unchanged, so the plate paints as a dark rounded
+   slab bleeding out of the nav into the hero. (blur + contrast(100) is what
+   rounds its corners.) It is invisible on the component's own demo only because
+   that page is black.
+
+   Dropping the plate necessarily drops the contrast slam that merges the
+   particles into the pill, so the layer is re-tuned as soft lights instead —
+   which is what the burst reads as at this size anyway. */
+.gooey-nav-container .effect.filter::before {
+  content: none;
+}
+
+.gooey-nav-container .effect.filter {
+  /* contrast(100) with nothing to slam against turns the particles into muddy
+     hard-edged squares; a plain blur keeps them as lights. And with no black to
+     remove there is nothing left for the blend to do. */
+  filter: blur(2.5px);
+  mix-blend-mode: normal;
+}
+
+/* The morph pill and the duplicated label are both redundant now. `li.active`
+   already paints the pill and swaps the label colour, so these two would only
+   add a soft white slab at a different corner radius and a second copy of the
+   label a pixel off the real one — and the label copy is real text, so a screen
+   reader announced the active section twice. Only the particles remain. */
+.gooey-nav-container .effect.filter::after,
+.gooey-nav-container .effect.text {
+  display: none;
+}
+
+/* ---------------------------------------------------------------------------
+   StaggeredMenu — small-viewport navigation
+   The stock panel is deliberately white; on a near-black site that inversion
+   is the effect, so it is kept. Only sizing and containment are corrected.
+   -------------------------------------------------------------------------- */
+
+/* FIX: 100vw includes the classic scrollbar gutter (horizontal overflow at
+   narrow desktop widths) and 100vh ignores mobile browser chrome. */
+.staggered-menu-wrapper.fixed-wrapper {
+  width: 100%;
+  height: 100dvh;
+}
+
+.staggered-menu-header {
+  padding: max(1.1rem, env(safe-area-inset-top)) max(1.15rem, env(safe-area-inset-right)) 1.1rem
+    max(1.15rem, env(safe-area-inset-left));
+}
+
+.sm-logo-img {
+  height: 22px;
+}
+
+.sm-toggle {
+  font-family: var(--font-body);
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  /* The label is short; grow the hit target to the 44px mobile minimum. */
+  min-height: 44px;
+  padding-inline: 0.5rem;
+  margin-inline-end: -0.5rem;
+  touch-action: manipulation;
+}
+
+.sm-toggle:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 6px var(--focus-halo);
+}
+
+.staggered-menu-panel {
+  /* FIX: without containment, flicking past the panel's own scroll end chains
+     the gesture to the page underneath. */
+  overscroll-behavior: contain;
+  padding: calc(max(1.1rem, env(safe-area-inset-top)) + 4.5rem)
+    max(1.5rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom))
+    max(1.5rem, env(safe-area-inset-left));
+  background: #f6f4f1;
+}
+
+.sm-panel-list {
+  gap: 0.15rem;
+}
+
+/* FIX: 3.5rem is fixed in the stock CSS; "EDUCATION" overflows a 360px screen
+   and produces a horizontal scrollbar. */
+.sm-panel-item {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 10.5vw, 3.4rem);
+  letter-spacing: -0.03em;
+  color: #08080c;
+  /* Reserve room for the counter without letting it push the text off-screen. */
+  padding-right: 1.2em;
+  /* The label sits on a light panel here, so the ring must be dark. */
+  --focus: #08080c;
+}
+
+.sm-panel-item:hover {
+  color: var(--accent-deep);
+}
+
+/* The stock accent is used for both hover and the counter. Scarlet on white is
+   fine at 3.4rem but too low-contrast for the 18px counter, so deepen it. */
+.sm-panel-list[data-numbering] .sm-panel-item::after {
+  color: var(--accent-deep);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  right: 2.4em;
+}
+
+.sm-socials-title {
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-deep);
+}
+
+.sm-socials-list {
+  gap: 0.5rem 1.25rem;
+}
+
+.sm-socials-link {
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  font-weight: 550;
+  color: #23222a;
+  /* 44px mobile hit target. */
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  --focus: #08080c;
+}
+
+.sm-socials-link:hover {
+  color: var(--accent-deep);
+}
+
+.sm-socials-link:focus-visible {
+  outline: 2px solid #08080c;
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+/* ---------------------------------------------------------------------------
+   BorderGlow — the project cards.
+   -------------------------------------------------------------------------- */
+
+/* FIX: the stock inner uses `overflow: auto`, which both risks a stray scroll
+   container and clips any focus ring drawn with a positive outline-offset on a
+   descendant. The card content sizes itself, so nothing needs clipping. */
+.border-glow-inner {
+  overflow: visible;
+}
+
+/* The stock card ships six stacked black shadows, which do nothing on a
+   near-black page. Swapped for the one elevation step the rest of the site
+   uses so cards sit at a consistent height. */
+.border-glow-card {
+  box-shadow: var(--shadow-1);
+  border-color: var(--line);
+}
+
+/* The glow is a hover affordance on a card that is not clickable, so it must
+   not also imply interactivity. Held to a lit edge — no lift, no cursor
+   change, no scale. */
+@media (hover: none) {
+  .border-glow-card > .edge-light,
+  .border-glow-card::before,
+  .border-glow-card::after {
+    /* Nothing to reveal without a pointer, so skip the paint entirely. */
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   ScrollReveal — the About statement and every section lead.
+   -------------------------------------------------------------------------- */
+
+/* FIX: the stock 20px block margin is arbitrary and fights the section rhythm.
+   Spacing is owned by the caller instead. */
+.scroll-reveal {
+  margin: 0;
+}
+
+.scroll-reveal-text {
+  /* The stock clamp tops out at 3rem, which at this measure would run to two
+     enormous lines on a wide screen. Sized to sit between the section title and
+     body copy — a statement, not a second headline. */
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 1rem + 1.9vw, 2.1rem);
+  font-weight: 600;
+  line-height: 1.34;
+  letter-spacing: -0.02em;
+  max-width: 46rem;
+  color: var(--ink-0);
+  /* Words are inline-block, so the browser cannot rebalance the last line. */
+  text-wrap: initial;
+}
+
+/* No `will-change` here on purpose: the component sets it inline via GSAP only
+   on the words it is actually tweening, and a blanket rule would keep every
+   word in a long statement promoted to its own layer for the life of the page. */
+
+/* ---------------------------------------------------------------------------
+   Hyperspeed — sits behind the whole page, never interactive.
+   -------------------------------------------------------------------------- */
+#lights {
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------------------
+   GhostCursor — the pointer trail.
+   -------------------------------------------------------------------------- */
+
+/* The stock wrapper is `position: absolute` because the effect is designed to
+   fill a bounded box. As the page's pointer trail it has to be the viewport, and
+   the component's `global` mode measures the pointer against this element's own
+   rect — so `fixed` here is not cosmetic, it is what makes the coordinates line
+   up with the cursor. */
+.ghost-cursor {
+  position: fixed;
+}
+
+/* Blend on the wrapper rather than on the canvas. `mix-blend-mode` only reaches
+   as far as the nearest stacking-context ancestor, and the wrapper is one (fixed
+   + z-index), so a blend set on the canvas — which is what the component does by
+   default — is trapped inside the wrapper and composites against nothing.
+   `screen` is also the only safe choice over body copy: it can add light but
+   never subtract it, so the trail cannot darken the ink it passes over. */
+@supports (mix-blend-mode: screen) {
+  .ghost-cursor {
+    mix-blend-mode: screen;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   TextType — the typed role line in the hero.
+   -------------------------------------------------------------------------- */
+
+/* The line is uppercase mono with wide tracking, and the caret is a glyph in that
+   same run. Its stock 0.25rem left margin lands it a whole space away from the
+   last character on top of the tracking; the underscore should read as attached. */
+.hero__role-caret {
+  margin-left: 0.06em;
+  color: var(--accent);
+}
+
+/* The typed span sits inline in a flow line of text and must not introduce its
+   own baseline shift or wrapping behaviour. */
+.hero__role-type {
+  display: inline;
+  color: var(--ink-0);
+}
